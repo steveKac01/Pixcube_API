@@ -133,7 +133,7 @@ class AuthTest extends WebTestCase
         $this->assertArrayHasKey('token', $data);
         $this->assertNotSame($token, $data['token']);
         $this->assertNotEmpty($data['refresh_token']);
-        $this->assertSame($refresh_token, $data['refresh_token']);
+        $this->assertNotSame($refresh_token, $data['refresh_token']);
     }
 
     public function testRouteRefreshRejectInvalidRefreshToken(): void
