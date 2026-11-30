@@ -2,6 +2,8 @@ services:
   php:
     build: ./docker/php
     command: sh -c "composer install && php bin/console lexik:jwt:generate-keypair --skip-if-exists && php bin/console doctrine:migrations:migrate --no-interaction && php bin/console doctrine:fixtures:load --append --no-interaction && php bin/console --env=test doctrine:migrations:migrate --no-interaction  && chmod -R 777 var && chmod -R a+rX config/jwt && php-fpm"
+    environment:
+      - TZ=Europe/Paris
     volumes:
       - .:/var/www/html
     depends_on:
