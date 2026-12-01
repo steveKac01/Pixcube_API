@@ -23,9 +23,10 @@ class PuzzleControllerTest extends WebTestCase
     {
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
+        static::getContainer()->get('cache.rate_limiter')->clear();
     }
 
-    private function request(?user $user = null,): void
+    private function request(?User $user = null): void
     {
         $headers = $user ? ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken($user)] : [];
         $this->client->jsonRequest('GET', '/api/puzzles', server: $headers);
@@ -127,6 +128,54 @@ class PuzzleControllerTest extends WebTestCase
         $this->assertNull($data[2]['sessionId']);
     }
 
+    public function testRateLimiterForGuest(): void
+    {
+        $this->request();
+        $this->assertResponseIsSuccessful();
+
+        $this->request();
+        $this->assertResponseIsSuccessful();
+
+        $this->request();
+        $this->assertResponseStatusCodeSame(429);
+    }
+
+    public function testRateLimiterForUser(): void
+    {
+        $user = $this->createUser('test@email.fr');
+
+        $this->request($user);
+        $this->assertResponseIsSuccessful();
+
+        $this->request($user);
+        $this->assertResponseIsSuccessful();
+
+        $this->request($user);
+        $this->assertResponseStatusCodeSame(429);
+    }
+
+    public function testUserAndGuestDoesNotShareSameQuotaRateLimiter(): void
+    {
+        $user = $this->createUser('test@email.fr');
+
+        $this->request();
+        $this->assertResponseIsSuccessful();
+
+        $this->request($user);
+        $this->assertResponseIsSuccessful();
+
+        $this->request();
+        $this->assertResponseIsSuccessful();
+
+        $this->request($user);
+        $this->assertResponseIsSuccessful();
+
+        $this->request();
+        $this->assertResponseStatusCodeSame(429);
+
+        $this->request($user);
+        $this->assertResponseStatusCodeSame(429);
+    }
 
     private function createToken(User $user)
     {

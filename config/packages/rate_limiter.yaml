@@ -18,7 +18,7 @@ framework:
       interval: "1 hour"
     puzzle_list:
       policy: "sliding_window"
-      limit: 1
+      limit: 60
       interval: "1 minute"
 
 when@dev:
@@ -30,6 +30,7 @@ when@dev:
       refresh_token: { policy: "no_limit" }
       puzzle_list: { policy: "no_limit" }
 
+
 when@test:
   framework:
     rate_limiter:
@@ -37,4 +38,7 @@ when@test:
       player_move: { policy: "no_limit" }
       register_user: { policy: "no_limit" }
       refresh_token: { policy: "no_limit" }
-      puzzle_list: { policy: "no_limit" }
+      puzzle_list:
+        policy: "fixed_window"
+        limit: 2
+        interval: "1 hour"
