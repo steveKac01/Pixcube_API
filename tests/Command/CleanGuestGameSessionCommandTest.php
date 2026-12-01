@@ -32,9 +32,12 @@ class CleanGuestGameSessionCommandTest extends KernelTestCase
         $this->puzzle = $this->createPuzzle('tutorial', [[[1]]], $this->em);
     }
 
-    private function runCommand(): void
+    private function executeCleanCommand(): void
     {
-        $tester = new CommandTester((new Application(self::$kernel))->find('app:clean-game-session'));
+        $tester = new CommandTester(
+            (new Application(self::$kernel))->find('app:clean-game-session')
+        );
+
         $tester->execute([]);
         $tester->assertCommandIsSuccessful();
     }
@@ -50,7 +53,7 @@ class CleanGuestGameSessionCommandTest extends KernelTestCase
             );
         }
 
-        $this->runCommand();
+        $this->executeCleanCommand();
 
         $this->assertSame(0, $this->countGameSessions());
     }
@@ -61,7 +64,7 @@ class CleanGuestGameSessionCommandTest extends KernelTestCase
             $this->createGameSession($this->puzzle, $this->em, $this->recent, []);
         }
 
-        $this->runCommand();
+        $this->executeCleanCommand();
 
         $this->assertSame(2, $this->countGameSessions());
     }
