@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Puzzle;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -26,6 +27,26 @@ class PuzzleRepository extends ServiceEntityRepository
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /**
+     * Get all puzzles with User gameSessions linked
+     */
+    public function findAllWithUserSessions(?User $user): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->where('p.isPublished = true')
+            ->leftJoin('p.category', 'c')
+            ->addSelect('c');
+
+        if ($user) {
+            // Join only user's game sessions
+            $qb->leftJoin('p.gameSessions', 'gs', 'WITH', 'gs.user = :user')
+                ->addSelect('gs')
+                ->setParameter('user', $user);
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     //    /**
