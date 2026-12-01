@@ -35,6 +35,7 @@ class PuzzleRepository extends ServiceEntityRepository
     public function findAllWithUserSessions(?User $user): array
     {
         $qb = $this->createQueryBuilder('p')
+            ->where('p.isPublished = true')
             ->leftJoin('p.category', 'c')
             ->addSelect('c');
 
