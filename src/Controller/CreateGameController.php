@@ -12,10 +12,22 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
 
 final class CreateGameController extends AbstractController
 {
     #[Route('/api/games/{id}', name: 'app_create_game', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[RateLimit(
+        'game_creation',
+        key: new Expression('request.getClientIp()'),
+        if: new Expression('!is_authenticated()'),
+    )]
+    #[RateLimit(
+        'game_creation',
+        key: new Expression('current_user().getUserIdentifier()'),
+        if: new Expression('is_authenticated()'),
+    )]
     public function index(
         PuzzleRepository $puzzleRepository,
         GameSessionRepository $gameSessionRepository,
