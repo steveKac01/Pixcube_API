@@ -21,7 +21,6 @@ final class CreateGameControllerTest extends WebTestCase
     {
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        static::getContainer()->get('cache.rate_limiter')->clear();
     }
 
     public function testTutorialPuzzleWithoutLogin(): void

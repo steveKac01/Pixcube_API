@@ -23,7 +23,6 @@ class PuzzleControllerTest extends WebTestCase
     {
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        static::getContainer()->get('cache.rate_limiter')->clear();
     }
 
     private function request(?User $user = null): void
