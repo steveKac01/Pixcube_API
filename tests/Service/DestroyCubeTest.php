@@ -36,7 +36,7 @@ class DestroyCubeTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        (new DestroyCube())->compute(TutorialGrid::load(), $this->initialPlayerGrid(), 0, $playerMove);
+        (new DestroyCube(3))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), 0, $playerMove);
     }
 
     public function testPlayerDestroyAnEmptyCube(): void
@@ -47,7 +47,7 @@ class DestroyCubeTest extends TestCase
         $z = 0;
         $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
 
-        $outcomeResult = (new DestroyCube())->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
+        $outcomeResult = (new DestroyCube(3))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
         $this->assertSame(MoveResult::OK, $outcomeResult->moveResult);
         $this->assertSame(CubeState::DESTROYED, $outcomeResult->playerGrid[$x][$y][$z]);
         $this->assertSame($currentErrorCount, $outcomeResult->errorsCount);
@@ -61,10 +61,35 @@ class DestroyCubeTest extends TestCase
         $z = 1;
         $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
 
-        $outcomeResult = (new DestroyCube())->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
+        $outcomeResult = (new DestroyCube(3))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
         $this->assertSame(MoveResult::ERROR, $outcomeResult->moveResult);
         $this->assertSame(CubeState::LOCKED, $outcomeResult->playerGrid[$x][$y][$z]);
         $this->assertSame($currentErrorCount + 1, $outcomeResult->errorsCount);
+    }
+
+    
+    public function testPlayerDestroyASolutionCubeAndGetGameOverOnAGameWithMaxError1(): void
+    {
+        $currentErrorCount = 0;
+        $x = 0;
+        $y = 0;
+        $z = 1;
+        $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
+
+        $outcomeResult = (new DestroyCube(1))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
+        $this->assertSame(MoveResult::GAMEOVER, $outcomeResult->moveResult);
+    }
+
+     public function testPlayerWithTwoErrorCountDestroysASolutionCubesAndGameContinueOnAGameWithMaxError5(): void
+    {
+        $currentErrorCount = 2;
+        $x = 0;
+        $y = 0;
+        $z = 1;
+        $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
+
+        $outcomeResult = (new DestroyCube(5))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
+        $this->assertSame(MoveResult::ERROR, $outcomeResult->moveResult);
     }
 
     public function testPLayerMakeThirdErrorAndGetGameOver(): void
@@ -75,7 +100,7 @@ class DestroyCubeTest extends TestCase
         $z = 1;
         $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
 
-        $outcomeResult = (new DestroyCube())->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
+        $outcomeResult = (new DestroyCube(3))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
         $this->assertSame(MoveResult::GAMEOVER, $outcomeResult->moveResult);
         $this->assertSame(CubeState::LOCKED, $outcomeResult->playerGrid[$x][$y][$z]);
         $this->assertSame($currentErrorCount + 1, $outcomeResult->errorsCount);
@@ -89,8 +114,8 @@ class DestroyCubeTest extends TestCase
         $z = 0;
         $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
 
-        $firstOutcomeResult = (new DestroyCube())->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
-        $secondOutcomeResult = (new DestroyCube())->compute(TutorialGrid::load(), $firstOutcomeResult->playerGrid, $firstOutcomeResult->errorsCount, $cubeDestroyed);
+        $firstOutcomeResult = (new DestroyCube(3))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
+        $secondOutcomeResult = (new DestroyCube(3))->compute(TutorialGrid::load(), $firstOutcomeResult->playerGrid, $firstOutcomeResult->errorsCount, $cubeDestroyed);
         $this->assertSame(MoveResult::OK, $secondOutcomeResult->moveResult);
         $this->assertSame(CubeState::DESTROYED,  $secondOutcomeResult->playerGrid[$x][$y][$z]);
         $this->assertSame($currentErrorCount,  $secondOutcomeResult->errorsCount); // player not penalized
@@ -104,8 +129,8 @@ class DestroyCubeTest extends TestCase
         $z = 1;
         $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
 
-        $firstOutcomeResult = (new DestroyCube())->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
-        $secondOutcomeResult = (new DestroyCube())->compute(TutorialGrid::load(), $firstOutcomeResult->playerGrid, $firstOutcomeResult->errorsCount, $cubeDestroyed);
+        $firstOutcomeResult = (new DestroyCube(3))->compute(TutorialGrid::load(), $this->initialPlayerGrid(), $currentErrorCount, $cubeDestroyed);
+        $secondOutcomeResult = (new DestroyCube(3))->compute(TutorialGrid::load(), $firstOutcomeResult->playerGrid, $firstOutcomeResult->errorsCount, $cubeDestroyed);
         $this->assertSame(MoveResult::ERROR, $secondOutcomeResult->moveResult);
         $this->assertSame(CubeState::LOCKED,  $secondOutcomeResult->playerGrid[$x][$y][$z]);
         $this->assertSame($currentErrorCount + 1,  $secondOutcomeResult->errorsCount); // player is penalized only one time
@@ -120,7 +145,7 @@ class DestroyCubeTest extends TestCase
         $z = 0;
         $cubeDestroyed = ['x' => $x, 'y' => $y, 'z' => $z];
 
-        $outcomeResult = (new DestroyCube())->compute(
+        $outcomeResult = (new DestroyCube(3))->compute(
             $solutionGrid,
             $this->createPlayerGridOneClickToVictory($solutionGrid, $cubeDestroyed),
             $currentErrorCount,
