@@ -1,0 +1,52 @@
+framework:
+  rate_limiter:
+    game_creation:
+      policy: "sliding_window"
+      limit: 30
+      interval: "1 hour"
+    player_move:
+      policy: "sliding_window"
+      limit: 120
+      interval: "1 minute"
+    register_user:
+      policy: "sliding_window"
+      limit: 10
+      interval: "1 hour"
+    refresh_token:
+      policy: "sliding_window"
+      limit: 10
+      interval: "1 hour"
+    puzzle_list:
+      policy: "sliding_window"
+      limit: 60
+      interval: "1 minute"
+
+when@dev:
+  framework:
+    rate_limiter:
+      game_creation: { policy: "no_limit" }
+      player_move: { policy: "no_limit" }
+      register_user: { policy: "no_limit" }
+      refresh_token: { policy: "no_limit" }
+      puzzle_list: { policy: "no_limit" }
+
+when@test:
+  framework:
+    rate_limiter:
+      game_creation:
+        policy: "fixed_window"
+        limit: 2
+        interval: "1 hour"
+      player_move:
+        policy: "fixed_window"
+        limit: 2
+        interval: "1 hour"
+      register_user: { policy: "no_limit" }
+      refresh_token:
+        policy: "sliding_window"
+        limit: 2
+        interval: "1 hour"
+      puzzle_list:
+        policy: "fixed_window"
+        limit: 2
+        interval: "1 hour"

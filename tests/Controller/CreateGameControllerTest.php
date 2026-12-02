@@ -186,4 +186,61 @@ final class CreateGameControllerTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(201);
     }
+
+    public function testRateLimiterForGuest(): void
+    {
+        $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em);
+
+        $this->client->request('POST', '/api/games');
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games');
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games');
+        $this->assertResponseStatusCodeSame(429);
+    }
+
+    public function testRateLimiterForUser(): void
+    {
+        $user = $this->createUser();
+        $token = $this->createToken($user);
+
+        $puzzle = $this->createPuzzle('puzzle test', $this->testGridPuzzle, $this->em);
+
+        $this->client->request('POST', '/api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->assertResponseStatusCodeSame(429);
+    }
+
+    public function testUserAndGuestDontShareQuotaLimitRate(): void
+    {
+        $user = $this->createUser();
+        $token = $this->createToken($user);
+
+        $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em);
+
+        $this->client->request('POST', '/api/games');
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games');
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/api/games');
+        $this->assertResponseStatusCodeSame(429);
+
+        $this->client->request('POST', '/api/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->assertResponseStatusCodeSame(429);
+    }
 }

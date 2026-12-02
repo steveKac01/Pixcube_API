@@ -165,6 +165,31 @@ class AuthTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(401);
     }
+    public function testRefreshTokenRateLimitExceeded(): void
+    {
+        $this->register();
+        $this->login();
+        $refresh_token = $this->getData()['refresh_token'];
+
+        $this->client->jsonRequest('POST', '/api/token/refresh', [
+            'refresh_token' => $refresh_token,
+        ]);
+        
+        $this->assertResponseIsSuccessful();
+        $refresh_token = $this->getData()['refresh_token'];
+
+        $this->client->jsonRequest('POST', '/api/token/refresh', [
+            'refresh_token' => $refresh_token,
+        ]);
+        $this->assertResponseIsSuccessful();
+        $refresh_token = $this->getData()['refresh_token'];
+
+        $this->client->jsonRequest('POST', '/api/token/refresh', [
+            'refresh_token' => $refresh_token,
+        ]);
+
+        $this->assertResponseStatusCodeSame(429);
+    }
 
     public function testMeRouteErrorWithBadToken(): void
     {

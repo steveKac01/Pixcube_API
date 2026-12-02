@@ -21,6 +21,10 @@ security:
             pattern: ^/api
             stateless: true
             entry_point: jwt
+
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
             json_login:
                 check_path: /api/login # or, if you have defined a route for your login path, the route name you used
                 username_path: email

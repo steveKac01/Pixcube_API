@@ -319,4 +319,56 @@ final class PlayerMoveControllerTest extends WebTestCase
             errorsCount: $errorsCount,
         );
     }
+
+    public function testGuestPlayerMoveLimitRate(): void
+    {
+        $gameSession = $this->createGame();
+        $this->request($gameSession->getId(), TutorialGrid::$validMove);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSession->getId(), TutorialGrid::$validMove);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSession->getId(), TutorialGrid::$validMove);
+        $this->assertResponseStatusCodeSame(429);
+    }
+
+    public function testUserPlayerMoveLimitRate(): void
+    {
+        $gameSession = $this->createGame();
+        $user = $this->createUser();
+        $this->request($gameSession->getId(), TutorialGrid::$validMove, $user);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSession->getId(), TutorialGrid::$validMove, $user);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSession->getId(), TutorialGrid::$validMove, $user);
+        $this->assertResponseStatusCodeSame(429);
+    }
+
+    public function testUserAndGuestPlayerMoveDontShareQuotaLimiteRate(): void
+    {
+        $gameSession = $this->createGame();
+        $gameSessionUser = $this->createGame(category:'user_puzzle');
+        $user = $this->createUser();
+
+        $this->request($gameSession->getId(), TutorialGrid::$validMove);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSessionUser->getId(), TutorialGrid::$validMove, $user);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSession->getId(), TutorialGrid::$validMove);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSessionUser->getId(), TutorialGrid::$validMove, $user);
+        $this->assertResponseStatusCodeSame(200);
+
+        $this->request($gameSession->getId(), TutorialGrid::$validMove);
+        $this->assertResponseStatusCodeSame(429);
+
+        $this->request($gameSessionUser->getId(), TutorialGrid::$validMove, $user);
+        $this->assertResponseStatusCodeSame(429);
+    }
 }
