@@ -7,11 +7,14 @@ use App\Exception\OutOfBoundCubeException;
 use App\Game\MoveOutcome;
 use App\Game\CubeState;
 use App\Helper\SizeGridCalculator;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class DestroyCube
 {
-
-    private const MAX_ERRORS = 3;
+    public function __construct(#[Autowire('%app.max_errors%')]
+    private readonly int $maxErrors)
+    {
+    }
 
     /**
      * Undocumented function
@@ -61,7 +64,7 @@ class DestroyCube
         $playerGrid[$x][$y][$z] = CubeState::LOCKED;
         $errorsCount++;
         return new MoveOutcome(
-            $errorsCount >= self::MAX_ERRORS ? MoveResult::GAMEOVER : moveResult::ERROR,
+            $errorsCount >= $this->maxErrors ? MoveResult::GAMEOVER : moveResult::ERROR,
             $playerGrid,
             $errorsCount
         );
