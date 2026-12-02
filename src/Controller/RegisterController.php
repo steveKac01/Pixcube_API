@@ -12,10 +12,12 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
 
 final class RegisterController extends AbstractController
 {
     #[Route('/api/register', name: 'app_register', methods: ['POST'])]
+    #[RateLimit('register_user')]
     public function index(
         #[MapRequestPayload] RegisterRequest $dto,
         UserRepository $userRepository,
@@ -33,7 +35,7 @@ final class RegisterController extends AbstractController
 
         $em->persist($user);
         $em->flush();
-        
+
         return new JsonResponse([
             'email' => $user->getEmail()
         ], Response::HTTP_CREATED);
