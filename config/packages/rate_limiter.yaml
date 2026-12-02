@@ -30,14 +30,22 @@ when@dev:
       refresh_token: { policy: "no_limit" }
       puzzle_list: { policy: "no_limit" }
 
-
 when@test:
   framework:
     rate_limiter:
-      game_creation: { policy: "no_limit" }
-      player_move: { policy: "no_limit" }
+      game_creation:
+        policy: "fixed_window"
+        limit: 2
+        interval: "1 hour"
+      player_move:
+        policy: "fixed_window"
+        limit: 2
+        interval: "1 hour"
       register_user: { policy: "no_limit" }
-      refresh_token: { policy: "no_limit" }
+      refresh_token:
+        policy: "sliding_window"
+        limit: 2
+        interval: "1 hour"
       puzzle_list:
         policy: "fixed_window"
         limit: 2
