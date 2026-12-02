@@ -1,3 +1,4 @@
 # Application settings:
 parameters:
     app.guest_game_retention_days: 14
+    app.max_errors: 3

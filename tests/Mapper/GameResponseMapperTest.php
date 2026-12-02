@@ -17,7 +17,6 @@ use App\Tests\Support\CreateUser;
 use App\Tests\Support\TutorialGrid;
 use Symfony\Component\Uid\Uuid;
 
-
 class GameResponseMapperTest extends TestCase
 {
     use CreateGameSession, CreatePuzzle, CreateUser;
@@ -25,7 +24,7 @@ class GameResponseMapperTest extends TestCase
     public function testMapperReturnsValidDto(): void
     {
         $game = $this->createSession();
-        $dto = (new GameResponseMapper(new ClueGridCalculator()))->map($game);
+        $dto = (new GameResponseMapper(3, new ClueGridCalculator()))->map($game);
 
         $this->assertInstanceOf(GameResponse::class, $dto);
         $this->assertSame($game->getId()->toRfc4122(), $dto->gameId);
@@ -33,6 +32,7 @@ class GameResponseMapperTest extends TestCase
         $this->assertSame($game->getStatus(), $dto->status);
         $this->assertSame($game->getErrorsCount(), $dto->errorsCount);
         $this->assertSame($game->getPlayerGrid(), $dto->playerGrid);
+        $this->assertSame(3, $dto->maxErrors);
     }
 
     private function createSession(): GameSession

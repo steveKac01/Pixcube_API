@@ -16,6 +16,7 @@ final readonly class GameResponse
     public function __construct(
         public string $gameId,
         public int $puzzleId,
+        public int $maxErrors,
         public GameStatus $status,
         public int $errorsCount,
         public array $clues,
