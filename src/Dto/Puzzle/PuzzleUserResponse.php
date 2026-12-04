@@ -8,10 +8,9 @@ class PuzzleUserResponse extends PuzzleResponse
         public int $puzzleId,
         public int $difficulty,
         public string $categoryName,
-        public string $categoryDescription,
-        public bool $victory = false,
+        public ?array $objectGrid = null,
         public ?string $sessionId = null,
     ) {
-        parent::__construct($puzzleId, $difficulty, $categoryName, $categoryDescription);
+        parent::__construct($puzzleId, $difficulty, $categoryName);
     }
 }

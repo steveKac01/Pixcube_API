@@ -8,6 +8,5 @@ class PuzzleResponse
         public int $puzzleId,
         public int $difficulty,
         public string $categoryName,
-        public string $categoryDescription,
     ) {}
 }
