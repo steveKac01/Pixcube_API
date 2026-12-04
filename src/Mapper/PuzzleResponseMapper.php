@@ -21,17 +21,13 @@ final class PuzzleResponseMapper
                 $puzzle->getId(),
                 $puzzle->getDifficulty(),
                 $puzzle->getCategory()->getName(),
-                $puzzle->getCategory()->getDescription(),
             );
         }
 
-        $victory = false;
-        $activeSession = null;
-
-        // Check user gameSession
+        // Check user victory and gameSession
         foreach ($puzzle->getGameSessions() as $session) {
             if (GameStatus::VICTORY === $session->getStatus()) {
-                $victory = true;
+                $objectGrid =  $puzzle->getObjectGrid();
             }
             if (GameStatus::PLAYING === $session->getStatus()) {
                 $activeSession = $session->getId();
@@ -42,9 +38,8 @@ final class PuzzleResponseMapper
             $puzzle->getId(),
             $puzzle->getDifficulty(),
             $puzzle->getCategory()->getName(),
-            $puzzle->getCategory()->getDescription(),
-            $victory,
-            $activeSession,
+            $objectGrid ?? null,
+            $activeSession ?? null,
         );
     }
 }
