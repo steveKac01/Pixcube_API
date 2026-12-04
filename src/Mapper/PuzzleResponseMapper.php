@@ -24,7 +24,7 @@ final class PuzzleResponseMapper
             );
         }
 
-        // Check user gameSession
+        // Check user victory and gameSession
         foreach ($puzzle->getGameSessions() as $session) {
             if (GameStatus::VICTORY === $session->getStatus()) {
                 $objectGrid =  $puzzle->getObjectGrid();
