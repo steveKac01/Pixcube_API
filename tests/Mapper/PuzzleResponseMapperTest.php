@@ -17,7 +17,7 @@ class PuzzleResponseMapperTest extends TestCase
 {
     public function testMapForGuestReturnsSimplePuzzleInformations(): void
     {
-        $category =  (new Category())->setName('Electronic')->setDescription('desc');
+        $category =  (new Category())->setName('Electronic');
         $puzzle =  (new Puzzle())->setDifficulty(1)->setCategory($category);
         $this->setId($puzzle, 1);
 
@@ -27,16 +27,14 @@ class PuzzleResponseMapperTest extends TestCase
         $this->assertNotInstanceOf(PuzzleUserResponse::class, $result);
         $this->assertEquals($puzzle->getDifficulty(), $result->puzzleId);
         $this->assertSame($category->getName(), $result->categoryName);
-        $this->assertSame($category->getDescription(), $result->categoryDescription);
     }
 
     public function testMapForAuthenticatedUserWithoutSessions(): void
     {
         $user = new User();
-        $category =  (new Category())->setName('Electronic')->setDescription('desc');
+        $category =  (new Category())->setName('Electronic');
         $puzzle =  (new Puzzle())->setDifficulty(1)->setCategory($category);
         $this->setId($puzzle, 1);
-
 
         $result = (new PuzzleResponseMapper())->map($puzzle, $user);
 
@@ -44,15 +42,14 @@ class PuzzleResponseMapperTest extends TestCase
         $this->assertEquals(1, $result->puzzleId);
         $this->assertEquals($puzzle->getDifficulty(), $result->puzzleId);
         $this->assertSame($category->getName(), $result->categoryName);
-        $this->assertSame($category->getDescription(), $result->categoryDescription);
-        $this->assertFalse($result->victory);
+        $this->assertNull($result->objectGrid);
         $this->assertNull($result->sessionId);
     }
 
     public function testMapForAuthenticatedUserWithVictoryAndActiveSession(): void
     {
         $user = new User();
-        $category =  (new Category())->setName('Electronic')->setDescription('desc');
+        $category =  (new Category())->setName('Electronic');
         $puzzle = (new Puzzle())->setDifficulty(3)->setCategory($category);
         $this->setId($puzzle, 1);
 
@@ -61,7 +58,6 @@ class PuzzleResponseMapperTest extends TestCase
         $victorySession->setStatus(GameStatus::VICTORY);
         $victorySession->setUser($user);
         $puzzle->addGameSession($victorySession);
-
 
         // Is playing status session
         $activeSessionUuid = Uuid::v4();
@@ -77,15 +73,14 @@ class PuzzleResponseMapperTest extends TestCase
         $this->assertEquals(1, $result->puzzleId);
         $this->assertEquals(3, $result->difficulty);
         $this->assertSame($category->getName(), $result->categoryName);
-        $this->assertSame($category->getDescription(), $result->categoryDescription);
-        $this->assertTrue($result->victory);
+        $this->assertSame($puzzle->getObjectGrid(), $result->objectGrid);
         $this->assertEquals($activeSessionUuid->toString(), $result->sessionId);
     }
 
     public function testMapForAuthenticatedUserWithGameOverSession(): void
     {
         $user = new User();
-        $category = (new Category())->setName('Electronic')->setDescription('desc');
+        $category = (new Category())->setName('Electronic');
         $puzzle = (new Puzzle())->setDifficulty(1)->setCategory($category);
         $this->setId($puzzle, 1);
 
@@ -100,8 +95,7 @@ class PuzzleResponseMapperTest extends TestCase
         $this->assertInstanceOf(PuzzleUserResponse::class, $result);
         $this->assertEquals(1, $result->puzzleId);
         $this->assertSame($category->getName(), $result->categoryName);
-        $this->assertSame($category->getDescription(), $result->categoryDescription);
-        $this->assertFalse($result->victory);
+        $this->assertNull($result->objectGrid);
         $this->assertNull($result->sessionId);
     }
 

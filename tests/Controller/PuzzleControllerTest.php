@@ -94,12 +94,11 @@ class PuzzleControllerTest extends WebTestCase
         $this->assertIsArray($data);
         $this->assertEquals(1, count($data));
         $this->assertArrayNotHasKey('name', $data[0]);
-        $this->assertArrayNotHasKey('objectGrid', $data[0]);
-        $this->assertArrayHasKey('victory', $data[0]);
-        $this->assertArrayHasKey('sessionId', $data[0]);
+        $this->assertArrayHasKey('objectGrid', $data[0]);
+    
         // No puzzle leak
-        $this->assertArrayNotHasKey('name', $data[0]);
-        $this->assertArrayNotHasKey('objectGrid', $data[0]);
+        $this->assertNull( $data[0]['objectGrid']);
+        $this->assertArrayHasKey('sessionId', $data[0]);
         $this->assertStringNotContainsString($puzzle->getName(), $rawData);
         $this->assertStringNotContainsString('#', $rawData); // the solution is the only place with hex colors
     }
@@ -119,9 +118,9 @@ class PuzzleControllerTest extends WebTestCase
         $data = $this->jsonResponse();
 
         $this->assertEquals(3, count($data));
-        $this->assertFalse($data[0]['victory']);
-        $this->assertTrue($data[1]['victory']);
-        $this->assertFalse($data[2]['victory']);
+        $this->assertNull($data[0]['objectGrid']);
+        $this->assertSame($puzzle_victory->getObjectGrid(),$data[1]['objectGrid']);
+        $this->assertNull($data[2]['objectGrid']);
         $this->assertSame($session->getId()->toString(), $data[0]['sessionId']);
         $this->assertNull($data[1]['sessionId']);
         $this->assertNull($data[2]['sessionId']);
