@@ -32,11 +32,13 @@ class PuzzleRepository extends ServiceEntityRepository
     /**
      * Get all puzzles with User gameSessions linked
      */
-    public function findAllWithUserSessions(?User $user): array
+    public function findAllButTutorialWithUserSessions(?User $user): array
     {
         $qb = $this->createQueryBuilder('p')
-            ->where('p.isPublished = true')
             ->leftJoin('p.category', 'c')
+            ->where('p.isPublished = true')
+            ->andWhere('c.slug != :slug')
+            ->setParameter('slug', 'tutorial')
             ->addSelect('c');
 
         if ($user) {

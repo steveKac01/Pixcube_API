@@ -64,6 +64,17 @@ class PuzzleControllerTest extends WebTestCase
 
     }
 
+    public function testControllerDoesntReturnTutorialPuzzle(): void
+    {
+
+        $this->createPuzzle('tutorial', [], $this->em, true);
+
+        $this->request();
+        $data = $this->jsonResponse();
+
+        $this->assertEquals(0, count($data));
+    }
+
     public function testControllerDoesntReturnPuzzleNotPublished(): void
     {
 
@@ -95,9 +106,9 @@ class PuzzleControllerTest extends WebTestCase
         $this->assertEquals(1, count($data));
         $this->assertArrayNotHasKey('name', $data[0]);
         $this->assertArrayHasKey('objectGrid', $data[0]);
-    
+
         // No puzzle leak
-        $this->assertNull( $data[0]['objectGrid']);
+        $this->assertNull($data[0]['objectGrid']);
         $this->assertArrayHasKey('sessionId', $data[0]);
         $this->assertStringNotContainsString($puzzle->getName(), $rawData);
         $this->assertStringNotContainsString('#', $rawData); // the solution is the only place with hex colors
@@ -119,7 +130,7 @@ class PuzzleControllerTest extends WebTestCase
 
         $this->assertEquals(3, count($data));
         $this->assertNull($data[0]['objectGrid']);
-        $this->assertSame($puzzle_victory->getObjectGrid(),$data[1]['objectGrid']);
+        $this->assertSame($puzzle_victory->getObjectGrid(), $data[1]['objectGrid']);
         $this->assertNull($data[2]['objectGrid']);
         $this->assertSame($session->getId()->toString(), $data[0]['sessionId']);
         $this->assertNull($data[1]['sessionId']);

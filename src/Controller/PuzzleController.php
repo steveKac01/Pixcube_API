@@ -31,7 +31,7 @@ final class PuzzleController extends AbstractController
         PuzzleResponseMapper $mapper,
     ): JsonResponse {
 
-        $puzzles = $puzzleRepository->findAllWithUserSessions($user);
+        $puzzles = $puzzleRepository->findAllButTutorialWithUserSessions($user);
         $response = [];
 
         foreach ($puzzles as $puzzle) {
