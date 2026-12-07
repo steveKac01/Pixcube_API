@@ -31,6 +31,8 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            logout:
+                path: api_token_invalidate
             jwt: ~
             refresh_jwt:
                 check_path: api_refresh_token # or, you may use the `api_refresh_token` route name
