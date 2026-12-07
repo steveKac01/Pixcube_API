@@ -136,6 +136,32 @@ class AuthTest extends WebTestCase
         $this->assertNotSame($refresh_token, $data['refresh_token']);
     }
 
+    public function testRefreshTokenIsInvalidateOnLogout(): void
+    {
+        $this->register();
+        $this->login();
+        $refresh_token = $this->getData()['refresh_token'];
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $token = $em->getRepository(RefreshToken::class)->findOneBy(['refreshToken' => $refresh_token]);
+
+        $this->assertNotNull($token);
+
+        $this->client->jsonRequest('POST', '/api/token/invalidate', [
+            'refresh_token' => $refresh_token
+        ]);
+
+        $em->clear();
+        $token_2 = $em->getRepository(RefreshToken::class)->findOneBy(['refreshToken' => $refresh_token]);
+
+        $this->assertNull($token_2);
+
+        $this->client->jsonRequest('POST', '/api/token/refresh', [
+            'refresh_token' => $refresh_token
+        ]);
+
+        $this->assertResponseStatusCodeSame(401);
+    }
+
     public function testRouteRefreshRejectInvalidRefreshToken(): void
     {
         $this->client->jsonRequest('POST', '/api/token/refresh', [
@@ -174,7 +200,7 @@ class AuthTest extends WebTestCase
         $this->client->jsonRequest('POST', '/api/token/refresh', [
             'refresh_token' => $refresh_token,
         ]);
-        
+
         $this->assertResponseIsSuccessful();
         $refresh_token = $this->getData()['refresh_token'];
 
