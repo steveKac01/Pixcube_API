@@ -1,0 +1,65 @@
+
+name: Symfony Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+jobs:
+  tests:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: pixcube_api
+          MYSQL_USER: pixcube_api
+          MYSQL_PASSWORD: pixcube_api
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build PHP Docker image
+        run: |
+          docker build -t pixcube-php -f docker/php/Dockerfile .
+
+      - name: Initialize test database
+        run: |
+          docker exec ${{ job.services.mysql.id }} mysql -uroot -proot -e "
+            CREATE DATABASE IF NOT EXISTS pixcube_api_test;
+            GRANT ALL PRIVILEGES ON pixcube_api_test.* TO 'pixcube_api'@'%';
+            FLUSH PRIVILEGES;
+          "
+
+      - name: Install dependencies and run tests
+        run: |
+          docker run --rm \
+            --network host \
+            -v "$GITHUB_WORKSPACE:/var/www/html" \
+            -w /var/www/html \
+            -e APP_ENV=test \
+            -e APP_DEBUG=0 \
+            -e DATABASE_URL="mysql://pixcube_api:pixcube_api@127.0.0.1:3306/pixcube_api?serverVersion=8.0.0&charset=utf8mb4" \
+            pixcube-php \
+            sh -c "
+              composer install --no-interaction --prefer-dist &&
+              php bin/console lexik:jwt:generate-keypair --skip-if-exists &&
+              php bin/console doctrine:migrations:migrate --no-interaction &&
+              php bin/phpunit
+            "
