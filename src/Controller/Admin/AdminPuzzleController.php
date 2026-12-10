@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Puzzle;
 use App\Mapper\AdminPuzzleMapper;
+use App\Repository\GameSessionRepository;
 use App\Repository\PuzzleRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,12 +27,11 @@ final class AdminPuzzleController extends AbstractController
         return $this->json(array_map(fn(Puzzle $puzzle) => $this->mapper->toSummary($puzzle), $puzzles));
     }
 
-    // Todo: CountSession
     #[Route('/{id}', name: 'app_admin_puzzle_detail', methods: ['GET'])]
-    public function show(Puzzle $puzzle): JsonResponse
+    public function show(Puzzle $puzzle, GameSessionRepository $gameSessionRepository): JsonResponse
     {
         $puzzle = $this->puzzleRepository->find($puzzle);
 
-        return $this->json($this->mapper->toDetail($puzzle, 2));
+        return $this->json($this->mapper->toDetail($puzzle, $gameSessionRepository->count(['puzzle' => $puzzle])));
     }
 }
