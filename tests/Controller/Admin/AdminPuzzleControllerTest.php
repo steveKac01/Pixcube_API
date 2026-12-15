@@ -4,25 +4,14 @@ namespace App\Tests\Controller\Admin;
 
 use App\Entity\Category;
 use App\Entity\Puzzle;
-use App\Tests\Support\CreateUser;
+use App\Tests\Support\CreateGameSession;
 use App\Tests\Support\CreatePuzzle;
 use PHPUnit\Framework\Attributes\DataProvider;
-use App\Tests\Support\CreateGameSession;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
-class AdminPuzzleControllerTest extends WebTestCase
+class AdminPuzzleControllerTest extends AdminApiTestCase
 {
-    use CreateUser, CreatePuzzle, CreateGameSession;
-    protected KernelBrowser $client;
-    protected EntityManagerInterface $em;
-
-    protected function setUp(): void
-    {
-        $this->client = static::createClient();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
-    }
+    use CreatePuzzle;
+    use CreateGameSession;
 
     /**
      * @return iterable<string, array{string, string}>
@@ -49,30 +38,17 @@ class AdminPuzzleControllerTest extends WebTestCase
     #[DataProvider('adminRoutes')]
     public function testAPlainUserIsRefused(string $method, string $uri): void
     {
-        $user = $this->createUser();
-        $token = $this->createToken($user);
-
-        $this->api($method, $uri, [], $token);
+        $this->api($method, $uri, [], $this->userToken());
 
         $this->assertResponseStatusCodeSame(403);
     }
 
     public function testARefusedUserCreatesNothing(): void
     {
-        $user = $this->createUser();
-        $token = $this->createToken($user);
-
         $category = $this->createPuzzle('refused-user-category')->getCategory();
-
         $before = $this->em->getRepository(Puzzle::class)->count([]);
 
-        $this->api('POST', '/api/admin/puzzles', [
-            'name' => 'A valid puzzle',
-            'categoryId' => $category->getId(),
-            'difficulty' => 4,
-            'objectGrid' => self::smallGrid(),
-            'isPublished' => false,
-        ], $token);
+        $this->api('POST', '/api/admin/puzzles', $this->validPayload($category), $this->userToken());
 
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame($before, $this->em->getRepository(Puzzle::class)->count([]));
@@ -85,7 +61,7 @@ class AdminPuzzleControllerTest extends WebTestCase
         $published = $this->createPuzzle('list-category', isPublished: true);
         $hidden = $this->createPuzzle($published->getCategory(), isPublished: false);
 
-        $this->api('GET', '/api/admin/puzzles', null, $this->getAdminToken());
+        $this->api('GET', '/api/admin/puzzles', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -102,13 +78,14 @@ class AdminPuzzleControllerTest extends WebTestCase
     public function testShowReturnsTheGridAndTheGamesCount(): void
     {
         $puzzle = $this->createPuzzle('show-category');
+
         $this->createGameSession(
             $puzzle,
             $this->em,
-            playerGrid: [[[1, 1], [1, 1]]]
+            playerGrid: [[[1, 1], [1, 1]]],
         );
 
-        $this->api('GET', '/api/admin/puzzles/' . $puzzle->getId(), null, $this->getAdminToken());
+        $this->api('GET', '/api/admin/puzzles/' . $puzzle->getId(), null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -121,7 +98,7 @@ class AdminPuzzleControllerTest extends WebTestCase
 
     public function testShowAnUnknownPuzzleIs404(): void
     {
-        $this->api('GET', '/api/admin/puzzles/999999', null, $this->getAdminToken());
+        $this->api('GET', '/api/admin/puzzles/999999', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -132,13 +109,7 @@ class AdminPuzzleControllerTest extends WebTestCase
     {
         $category = $this->createPuzzle('create-category')->getCategory();
 
-        $this->api('POST', '/api/admin/puzzles', [
-            'name' => 'A valid puzzle',
-            'categoryId' => $category->getId(),
-            'difficulty' => 4,
-            'objectGrid' => self::smallGrid(),
-            'isPublished' => false,
-        ], $this->getAdminToken());
+        $this->api('POST', '/api/admin/puzzles', $this->validPayload($category), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(201);
 
@@ -179,18 +150,10 @@ class AdminPuzzleControllerTest extends WebTestCase
     public function testCreateRefusesAnInvalidBodyAndStoresNothing(array $override): void
     {
         $category = $this->createPuzzle('invalid-payload-category')->getCategory();
-
-        $payload = array_merge([
-            'name' => 'A valid puzzle',
-            'categoryId' => $category->getId(),
-            'difficulty' => 4,
-            'objectGrid' => self::smallGrid(),
-            'isPublished' => false,
-        ], $override);
-
+        $payload = array_merge($this->validPayload($category), $override);
         $before = $this->em->getRepository(Puzzle::class)->count([]);
 
-        $this->api('POST', '/api/admin/puzzles', $payload, $this->getAdminToken());
+        $this->api('POST', '/api/admin/puzzles', $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame($before, $this->em->getRepository(Puzzle::class)->count([]));
@@ -198,22 +161,15 @@ class AdminPuzzleControllerTest extends WebTestCase
 
     public function testCreateRefusesASecondPuzzleInTheTutorialCategory(): void
     {
-        $tutorial = $this->createPuzzle(Category::TUTORIAL_SLUG)->getCategory();
+        $tutorial = $this->tutorialCategory();
 
-        // Makes sure the tutorial already has its puzzle
         if (0 === $this->em->getRepository(Puzzle::class)->count(['category' => $tutorial])) {
             $this->createPuzzle($tutorial);
         }
 
         $before = $this->em->getRepository(Puzzle::class)->count([]);
 
-        $this->api('POST', '/api/admin/puzzles', [
-            'name' => 'A valid puzzle',
-            'categoryId' => $tutorial->getId(),
-            'difficulty' => 4,
-            'objectGrid' => self::smallGrid(),
-            'isPublished' => false,
-        ], $this->getAdminToken());
+        $this->api('POST', '/api/admin/puzzles', $this->validPayload($tutorial), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame($before, $this->em->getRepository(Puzzle::class)->count([]));
@@ -226,15 +182,13 @@ class AdminPuzzleControllerTest extends WebTestCase
         $puzzle = $this->createPuzzle('update-source-category');
         $otherCategory = $this->createPuzzle('update-target-category')->getCategory();
 
-        $payload = [
+        $payload = array_merge($this->validPayload($otherCategory), [
             'name' => 'Renamed',
-            'categoryId' => $otherCategory->getId(),
             'difficulty' => 8,
-            'objectGrid' => self::smallGrid(),
             'isPublished' => true,
-        ];
+        ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->getAdminToken());
+        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -252,78 +206,72 @@ class AdminPuzzleControllerTest extends WebTestCase
         $puzzle = $this->createPuzzle('grid-update-category');
         $newGrid = [[['#0000ff', '#0000ff']]];
 
-        $payload = [
-            'name' => $puzzle->getName(),
-            'categoryId' => $puzzle->getCategory()->getId(),
-            'difficulty' => $puzzle->getDifficulty(),
+        $payload = array_merge($this->validPayload($puzzle->getCategory()), [
             'objectGrid' => $newGrid,
-            'isPublished' => $puzzle->isPublished(),
-        ];
+        ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->getAdminToken());
+        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
+
         $this->assertSame(
             $newGrid,
-            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getObjectGrid()
+            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getObjectGrid(),
         );
     }
 
     public function testUpdateRefusesToChangeTheGridOfAPuzzleWithGames(): void
     {
         $puzzle = $this->createPuzzle('grid-with-games-category');
+
         $this->createGameSession(
             $puzzle,
             $this->em,
-            playerGrid: [[[1, 1], [1, 1]]]
+            playerGrid: [[[1, 1], [1, 1]]],
         );
 
-        $payload = [
-            'name' => $puzzle->getName(),
-            'categoryId' => $puzzle->getCategory()->getId(),
-            'difficulty' => $puzzle->getDifficulty(),
+        $payload = array_merge($this->validPayload($puzzle->getCategory()), [
             'objectGrid' => [[['#0000ff', '#0000ff']]],
-            'isPublished' => $puzzle->isPublished(),
-        ];
+        ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->getAdminToken());
+        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
+
         $this->assertSame(
             self::smallGrid(),
-            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getObjectGrid()
+            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getObjectGrid(),
         );
     }
 
     public function testUpdateKeepingTheSameGridIsAllowedWhenThePuzzleHasGames(): void
     {
         $puzzle = $this->createPuzzle('same-grid-category');
+
         $this->createGameSession(
             $puzzle,
             $this->em,
-            playerGrid: [[[1, 1], [1, 1]]]
+            playerGrid: [[[1, 1], [1, 1]]],
         );
 
-        $payload = [
+        $payload = array_merge($this->validPayload($puzzle->getCategory()), [
             'name' => 'Same grid, new name',
-            'categoryId' => $puzzle->getCategory()->getId(),
-            'difficulty' => $puzzle->getDifficulty(),
-            'objectGrid' => self::smallGrid(),
             'isPublished' => true,
-        ];
+        ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->getAdminToken());
+        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
+
         $this->assertSame(
             'Same grid, new name',
-            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getName()
+            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getName(),
         );
     }
 
     public function testUpdateRefusesToMoveAnotherPuzzleIntoTheTutorialCategory(): void
     {
-        $tutorial = $this->createPuzzle(Category::TUTORIAL_SLUG)->getCategory();
+        $tutorial = $this->tutorialCategory();
 
         if (0 === $this->em->getRepository(Puzzle::class)->count(['category' => $tutorial])) {
             $this->createPuzzle($tutorial);
@@ -332,18 +280,13 @@ class AdminPuzzleControllerTest extends WebTestCase
         $puzzle = $this->createPuzzle('move-source-category');
         $categoryBefore = $puzzle->getCategory();
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), [
-            'name' => $puzzle->getName(),
-            'categoryId' => $tutorial->getId(),
-            'difficulty' => $puzzle->getDifficulty(),
-            'objectGrid' => self::smallGrid(),
-            'isPublished' => $puzzle->isPublished(),
-        ], $this->getAdminToken());
+        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $this->validPayload($tutorial), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
+
         $this->assertSame(
             $categoryBefore->getId(),
-            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getCategory()->getId()
+            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getCategory()->getId(),
         );
     }
 
@@ -352,20 +295,18 @@ class AdminPuzzleControllerTest extends WebTestCase
         $puzzle = $this->createPuzzle('invalid-update-category');
         $name = $puzzle->getName();
 
-        $payload = [
+        $payload = array_merge($this->validPayload($puzzle->getCategory()), [
             'name' => 'Changed',
-            'categoryId' => $puzzle->getCategory()->getId(),
             'difficulty' => 99,
-            'objectGrid' => self::smallGrid(),
-            'isPublished' => $puzzle->isPublished(),
-        ];
+        ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->getAdminToken());
+        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(422);
+
         $this->assertSame(
             $name,
-            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getName()
+            $this->em->getRepository(Puzzle::class)->find($puzzle->getId())->getName(),
         );
     }
 
@@ -373,13 +314,7 @@ class AdminPuzzleControllerTest extends WebTestCase
     {
         $category = $this->createPuzzle('unknown-update-category')->getCategory();
 
-        $this->api('PUT', '/api/admin/puzzles/999999', [
-            'name' => 'A valid puzzle',
-            'categoryId' => $category->getId(),
-            'difficulty' => 4,
-            'objectGrid' => self::smallGrid(),
-            'isPublished' => false,
-        ], $this->getAdminToken());
+        $this->api('PUT', '/api/admin/puzzles/999999', $this->validPayload($category), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -391,7 +326,7 @@ class AdminPuzzleControllerTest extends WebTestCase
         $puzzle = $this->createPuzzle('delete-category');
         $id = $puzzle->getId();
 
-        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->getAdminToken());
+        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(204);
         $this->assertNull($this->em->getRepository(Puzzle::class)->find($id));
@@ -400,14 +335,16 @@ class AdminPuzzleControllerTest extends WebTestCase
     public function testDeleteRefusesAPuzzleThatHasGames(): void
     {
         $puzzle = $this->createPuzzle('delete-with-games-category');
+
         $this->createGameSession(
             $puzzle,
             $this->em,
-            playerGrid: [[[1, 1], [1, 1]]]
+            playerGrid: [[[1, 1], [1, 1]]],
         );
+
         $id = $puzzle->getId();
 
-        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->getAdminToken());
+        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertNotNull($this->em->getRepository(Puzzle::class)->find($id));
@@ -415,14 +352,14 @@ class AdminPuzzleControllerTest extends WebTestCase
 
     public function testDeleteRefusesTheTutorialPuzzle(): void
     {
-        $tutorial = $this->createPuzzle(Category::TUTORIAL_SLUG)->getCategory();
+        $tutorial = $this->tutorialCategory();
 
         $puzzle = $this->em->getRepository(Puzzle::class)->findOneBy(['category' => $tutorial])
             ?? $this->createPuzzle($tutorial);
 
         $id = $puzzle->getId();
 
-        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->getAdminToken());
+        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertNotNull($this->em->getRepository(Puzzle::class)->find($id));
@@ -430,34 +367,33 @@ class AdminPuzzleControllerTest extends WebTestCase
 
     public function testDeleteAnUnknownPuzzleIs404(): void
     {
-        $this->api('DELETE', '/api/admin/puzzles/999999', null, $this->getAdminToken());
+        $this->api('DELETE', '/api/admin/puzzles/999999', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }
 
-    private function getAdminToken(): string
-    {
-        $user = $this->createUser(roles: ['ROLE_ADMIN']);
+    // ---------- Helpers ----------
 
-        return $this->createToken($user);
+    /**
+     * @param array<string, mixed> $override
+     *
+     * @return array<string, mixed>
+     */
+    private function validPayload(Category $category, array $override = []): array
+    {
+        return array_merge([
+            'name' => 'A valid puzzle',
+            'categoryId' => $category->getId(),
+            'difficulty' => 4,
+            'objectGrid' => self::smallGrid(),
+            'isPublished' => false,
+        ], $override);
     }
 
-    /** @param array<string, mixed>|null $body */
-    protected function api(string $method, string $uri, ?array $body = null, ?string $token = null): void
+    private function tutorialCategory(): Category
     {
-        $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
-        if (null !== $token) {
-            $server['HTTP_AUTHORIZATION'] = 'Bearer ' . $token;
-        }
-
-        $this->client->request($method, $uri, server: $server, content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR));
-        // What the next assertions read from the database must come from the database, not from memory
-        $this->em->clear();
-    }
-
-    /** @return array<string, mixed>|list<array<string, mixed>> */
-    protected function responseData(): array
-    {
-        return json_decode($this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        return $this->em->getRepository(Category::class)->findOneBy([
+            'slug' => Category::TUTORIAL_SLUG,
+        ]) ?? $this->createPuzzle(Category::TUTORIAL_SLUG)->getCategory();
     }
 }
