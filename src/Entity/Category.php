@@ -11,6 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
 class Category
 {
+    public const TUTORIAL_SLUG = 'tutorial';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
