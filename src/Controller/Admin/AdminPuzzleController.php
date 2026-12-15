@@ -41,7 +41,7 @@ final class AdminPuzzleController extends AbstractController
         return $this->json(array_map(fn(Puzzle $puzzle) => $this->mapper->toSummary($puzzle), $puzzles));
     }
 
-    #[Route('/{id}', name: 'app_admin_puzzle_detail', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_admin_puzzle_detail', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Puzzle $puzzle): JsonResponse
     {
         $puzzle = $this->puzzleRepository->find($puzzle);
@@ -80,7 +80,7 @@ final class AdminPuzzleController extends AbstractController
         return $this->json($this->mapper->toDetail($puzzle, $gamesCount));
     }
 
-    #[Route('/{id}', name: 'app_admin_puzzle_detail', methods: ['DELETE'])]
+    #[Route('/{id}', name: 'app_admin_puzzle_delete', methods: ['DELETE'])]
     public function delete(Puzzle $puzzle): Response
     {
         //Tutorial cant be deleted
