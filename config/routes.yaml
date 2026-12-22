@@ -11,11 +11,11 @@ controllers:
     resource: routing.controllers
 
 api_login_check:
-    path: /api/login
+    path: /api/v1/login
     methods: [POST]
 
 api_token_invalidate:
-    path: /api/token/invalidate
+    path: /api/v1/token/invalidate
 
 api_refresh_token:
-    path: /api/token/refresh
+    path: /api/v1/token/refresh

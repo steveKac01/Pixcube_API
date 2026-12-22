@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Attribute\RateLimit;
 
 final class RegisterController extends AbstractController
 {
-    #[Route('/api/register', name: 'app_register', methods: ['POST'])]
+    #[Route('/api/v1/register', name: 'app_register', methods: ['POST'])]
     #[RateLimit('register_user')]
     public function index(
         #[MapRequestPayload] RegisterRequest $dto,

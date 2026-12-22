@@ -14,7 +14,7 @@ use Symfony\Component\ExpressionLanguage\Expression;
 
 final class PuzzleController extends AbstractController
 {
-    #[Route('/api/puzzles', name: 'app_puzzles', methods: ['GET'])]
+    #[Route('/api/v1/puzzles', name: 'app_puzzles', methods: ['GET'])]
     #[RateLimit(
         'puzzle_list',
         key: new Expression('request.getClientIp()'),
