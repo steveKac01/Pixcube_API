@@ -22,7 +22,7 @@ class AdminTest extends WebTestCase
     private function loginAs(bool $admin): string
     {
 
-        $this->client->jsonRequest('POST', '/api/register', [
+        $this->client->jsonRequest('POST', '/api/v1/register', [
             'email' => self::EMAIL,
             'password' => self::PASSWORD,
         ]);
@@ -34,7 +34,7 @@ class AdminTest extends WebTestCase
             $em->flush();
         }
 
-        $this->client->jsonRequest('POST', '/api/login', [
+        $this->client->jsonRequest('POST', '/api/v1/login', [
             'email' => self::EMAIL,
             'password' => self::PASSWORD,
         ]);
@@ -44,14 +44,14 @@ class AdminTest extends WebTestCase
 
     public function testAdminRouteRequiresToken(): void
     {
-        $this->client->request('GET', '/api/admin/check');
+        $this->client->request('GET', '/api/v1/admin/check');
         $this->assertResponseStatusCodeSame(401);
     }
 
     public function testAdminRouteRejectRegularUser(): void
     {
         $token = $this->loginAs(false);
-        $this->client->request('GET', '/api/admin/check', server: [
+        $this->client->request('GET', '/api/v1/admin/check', server: [
             'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
         ]);
 
@@ -61,7 +61,7 @@ class AdminTest extends WebTestCase
     public function testAdminRouteAllowedForAdmin(): void
     {
         $token = $this->loginAs(true);
-        $this->client->request('GET', '/api/admin/check', server: [
+        $this->client->request('GET', '/api/v1/admin/check', server: [
             'HTTP_AUTHORIZATION' => 'bearer ' . $token,
         ]);
 

@@ -28,7 +28,7 @@ class PuzzleControllerTest extends WebTestCase
     private function request(?User $user = null): void
     {
         $headers = $user ? ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken($user)] : [];
-        $this->client->jsonRequest('GET', '/api/puzzles', server: $headers);
+        $this->client->jsonRequest('GET', '/api/v1/puzzles', server: $headers);
     }
 
     private function jsonResponse(): array
@@ -39,7 +39,7 @@ class PuzzleControllerTest extends WebTestCase
     public function testOnlyMethodGETWorks(): void
     {
 
-        $this->client->request('POST', '/api/puzzles');
+        $this->client->request('POST', '/api/v1/puzzles');
 
         $this->assertResponseStatusCodeSame('405');
     }

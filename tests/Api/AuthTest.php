@@ -21,7 +21,7 @@ class AuthTest extends WebTestCase
 
     private function register(string $email = self::EMAIL, string $password = self::PASSWORD): void
     {
-        $this->client->jsonRequest('POST', '/api/register', [
+        $this->client->jsonRequest('POST', '/api/v1/register', [
             'email' => $email,
             'password' => $password,
         ]);
@@ -29,7 +29,7 @@ class AuthTest extends WebTestCase
 
     private function login(string $email = self::EMAIL, string $password = self::PASSWORD): void
     {
-        $this->client->jsonRequest('POST', '/api/login', [
+        $this->client->jsonRequest('POST', '/api/v1/login', [
             'email' => $email,
             'password' => $password,
         ]);
@@ -88,7 +88,7 @@ class AuthTest extends WebTestCase
 
     public function testLoginRejectGetMethod(): void
     {
-        $this->client->jsonRequest('GET', '/api/login', [
+        $this->client->jsonRequest('GET', '/api/v1/login', [
             'email' => 'user@test.fr',
             'password' => 'Password123!',
         ]);
@@ -107,7 +107,7 @@ class AuthTest extends WebTestCase
 
     public function testMeRouteRequiresToken(): void
     {
-        $this->client->request('GET', '/api/me');
+        $this->client->request('GET', '/api/v1/me');
 
         $this->assertResponseStatusCodeSame(401);
     }
@@ -122,7 +122,7 @@ class AuthTest extends WebTestCase
         sleep(1); // For let the timestamp change
 
         // Utilisation de jsonRequest pour envoyer le refresh_token au format JSON
-        $this->client->jsonRequest('POST', '/api/token/refresh', [
+        $this->client->jsonRequest('POST', '/api/v1/token/refresh', [
             'refresh_token' => $refresh_token
         ]);
 
@@ -146,7 +146,7 @@ class AuthTest extends WebTestCase
 
         $this->assertNotNull($token);
 
-        $this->client->jsonRequest('POST', '/api/token/invalidate', [
+        $this->client->jsonRequest('POST', '/api/v1/token/invalidate', [
             'refresh_token' => $refresh_token
         ]);
 
@@ -155,7 +155,7 @@ class AuthTest extends WebTestCase
 
         $this->assertNull($token_2);
 
-        $this->client->jsonRequest('POST', '/api/token/refresh', [
+        $this->client->jsonRequest('POST', '/api/v1/token/refresh', [
             'refresh_token' => $refresh_token
         ]);
 
@@ -164,7 +164,7 @@ class AuthTest extends WebTestCase
 
     public function testRouteRefreshRejectInvalidRefreshToken(): void
     {
-        $this->client->jsonRequest('POST', '/api/token/refresh', [
+        $this->client->jsonRequest('POST', '/api/v1/token/refresh', [
             'refresh_token' => 'invalid_token'
         ]);
 
@@ -185,7 +185,7 @@ class AuthTest extends WebTestCase
             $em->flush();
         }
 
-        $this->client->jsonRequest('POST', '/api/token/refresh', [
+        $this->client->jsonRequest('POST', '/api/v1/token/refresh', [
             'refresh_token' => $refresh_token
         ]);
 
@@ -197,20 +197,20 @@ class AuthTest extends WebTestCase
         $this->login();
         $refresh_token = $this->getData()['refresh_token'];
 
-        $this->client->jsonRequest('POST', '/api/token/refresh', [
+        $this->client->jsonRequest('POST', '/api/v1/token/refresh', [
             'refresh_token' => $refresh_token,
         ]);
 
         $this->assertResponseIsSuccessful();
         $refresh_token = $this->getData()['refresh_token'];
 
-        $this->client->jsonRequest('POST', '/api/token/refresh', [
+        $this->client->jsonRequest('POST', '/api/v1/token/refresh', [
             'refresh_token' => $refresh_token,
         ]);
         $this->assertResponseIsSuccessful();
         $refresh_token = $this->getData()['refresh_token'];
 
-        $this->client->jsonRequest('POST', '/api/token/refresh', [
+        $this->client->jsonRequest('POST', '/api/v1/token/refresh', [
             'refresh_token' => $refresh_token,
         ]);
 
@@ -219,7 +219,7 @@ class AuthTest extends WebTestCase
 
     public function testMeRouteErrorWithBadToken(): void
     {
-        $this->client->request('GET', '/api/me', server: [
+        $this->client->request('GET', '/api/v1/me', server: [
             'HTTP_AUTHORIZATION' => 'Bearer notAToken',
         ]);
 
@@ -232,7 +232,7 @@ class AuthTest extends WebTestCase
         $this->login();
         $token = $this->getData()['token'];
 
-        $this->client->request('GET', '/api/me', server: [
+        $this->client->request('GET', '/api/v1/me', server: [
             'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
         ]);
 

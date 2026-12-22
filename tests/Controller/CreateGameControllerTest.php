@@ -27,7 +27,7 @@ final class CreateGameControllerTest extends WebTestCase
     {
         $puzzle = $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', 'api/games');
+        $this->client->request('POST', 'api/v1/games');
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertResponseStatusCodeSame(201);
@@ -48,7 +48,7 @@ final class CreateGameControllerTest extends WebTestCase
 
     public function testUserNotLoggedWithNoTutorialPuzzleInDatabase(): void
     {
-        $this->client->request('POST', 'api/games');
+        $this->client->request('POST', 'api/v1/games');
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -57,7 +57,7 @@ final class CreateGameControllerTest extends WebTestCase
     {
         $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em, false);
 
-        $this->client->request('POST', 'api/games');
+        $this->client->request('POST', 'api/v1/games');
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -66,13 +66,13 @@ final class CreateGameControllerTest extends WebTestCase
     {
         $puzzle = $this->createPuzzle('test puzzle', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', 'api/games/' . $puzzle->getId());
+        $this->client->request('POST', 'api/v1/games/' . $puzzle->getId());
         $this->assertResponseStatusCodeSame(401);
     }
 
     public function testRouteWithInvalidIdPuzzle(): void
     {
-        $this->client->request('POST', 'api/games/invalidId');
+        $this->client->request('POST', 'api/v1/games/invalidId');
         $this->assertResponseStatusCodeSame(404);
     }
 
@@ -83,7 +83,7 @@ final class CreateGameControllerTest extends WebTestCase
 
         $puzzle = $this->createPuzzle('puzzle de test', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', 'api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', 'api/v1/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
         $this->assertResponseStatusCodeSame(201);
 
@@ -99,7 +99,7 @@ final class CreateGameControllerTest extends WebTestCase
         $user = $this->createUser();
         $token = $this->createToken($user);
 
-        $this->client->request('POST', 'api/games/1', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', 'api/v1/games/1', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -110,7 +110,7 @@ final class CreateGameControllerTest extends WebTestCase
         $token = $this->createToken($user);
         $puzzle = $this->createPuzzle('puzzle de test', $this->testGridPuzzle, $this->em, false);
 
-        $this->client->request('POST', 'api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', 'api/v1/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -119,7 +119,7 @@ final class CreateGameControllerTest extends WebTestCase
     {
         $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', 'api/games');
+        $this->client->request('POST', 'api/v1/games');
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
         $game = $this->em->find(GameSession::class, $response['gameId']);
@@ -135,7 +135,7 @@ final class CreateGameControllerTest extends WebTestCase
         $puzzle = $this->createPuzzle('puzzle test', $this->testGridPuzzle, $this->em);
 
         // first request
-        $this->client->request('POST', 'api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', 'api/v1/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertResponseStatusCodeSame(201);
@@ -156,7 +156,7 @@ final class CreateGameControllerTest extends WebTestCase
     {
         $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', 'api/games');
+        $this->client->request('POST', 'api/v1/games');
         $response = json_decode($this->client->getResponse()->getContent(), true);
         $firstGameId = $response['gameId'];
 
@@ -173,7 +173,7 @@ final class CreateGameControllerTest extends WebTestCase
 
         $puzzle = $this->createPuzzle('Test puzzle', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', 'api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', 'api/v1/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
         $response = json_decode($this->client->getResponse()->getContent(), true);
 
@@ -191,13 +191,13 @@ final class CreateGameControllerTest extends WebTestCase
     {
         $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', '/api/games');
+        $this->client->request('POST', '/api/v1/games');
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games');
+        $this->client->request('POST', '/api/v1/games');
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games');
+        $this->client->request('POST', '/api/v1/games');
         $this->assertResponseStatusCodeSame(429);
     }
 
@@ -208,13 +208,13 @@ final class CreateGameControllerTest extends WebTestCase
 
         $puzzle = $this->createPuzzle('puzzle test', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', '/api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', '/api/v1/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', '/api/v1/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', '/api/v1/games/' . $puzzle->getId(), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $this->assertResponseStatusCodeSame(429);
     }
 
@@ -225,22 +225,22 @@ final class CreateGameControllerTest extends WebTestCase
 
         $this->createPuzzle('tutorial', $this->testGridPuzzle, $this->em);
 
-        $this->client->request('POST', '/api/games');
+        $this->client->request('POST', '/api/v1/games');
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', '/api/v1/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games');
+        $this->client->request('POST', '/api/v1/games');
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', '/api/v1/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('POST', '/api/games');
+        $this->client->request('POST', '/api/v1/games');
         $this->assertResponseStatusCodeSame(429);
 
-        $this->client->request('POST', '/api/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
+        $this->client->request('POST', '/api/v1/games', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
         $this->assertResponseStatusCodeSame(429);
     }
 }

@@ -17,7 +17,7 @@ final class CorsTest extends WebTestCase
     public function testAllowedOriginGetsCorsHeaders(): void
     {
 
-        $this->client->request('OPTIONS', '/api/games', server: [
+        $this->client->request('OPTIONS', '/api/v1/games', server: [
             'HTTP_ORIGIN' => 'http://localhost:5173',
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
         ]);
@@ -28,7 +28,7 @@ final class CorsTest extends WebTestCase
     public function testUnknownOriginGetsNoCorsHeaders(): void
     {
 
-        $this->client->request('OPTIONS', '/api/games', server: [
+        $this->client->request('OPTIONS', '/api/v1/games', server: [
             'HTTP_ORIGIN' => 'https://evil.example',
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
         ]);
