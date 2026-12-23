@@ -15,11 +15,11 @@ class AdminCategoryControllerTest extends AdminApiTestCase
      */
     public static function adminRoutes(): iterable
     {
-        yield 'list' => ['GET', '/api/admin/categories'];
-        yield 'show' => ['GET', '/api/admin/categories/1'];
-        yield 'create' => ['POST', '/api/admin/categories'];
-        yield 'update' => ['PUT', '/api/admin/categories/1'];
-        yield 'delete' => ['DELETE', '/api/admin/categories/1'];
+        yield 'list' => ['GET', '/api/v1/admin/categories'];
+        yield 'show' => ['GET', '/api/v1/admin/categories/1'];
+        yield 'create' => ['POST', '/api/v1/admin/categories'];
+        yield 'update' => ['PUT', '/api/v1/admin/categories/1'];
+        yield 'delete' => ['DELETE', '/api/v1/admin/categories/1'];
     }
 
     // ---------- Access ----------
@@ -44,7 +44,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
     {
         $before = $this->em->getRepository(Category::class)->count([]);
 
-        $this->api('POST', '/api/admin/categories', $this->validPayload(), $this->userToken());
+        $this->api('POST', '/api/v1/admin/categories', $this->validPayload(), $this->userToken());
 
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame($before, $this->em->getRepository(Category::class)->count([]));
@@ -60,7 +60,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $this->createPuzzle($withPuzzles);
         $this->createPuzzle($withPuzzles);
 
-        $this->api('GET', '/api/admin/categories', null, $this->adminToken());
+        $this->api('GET', '/api/v1/admin/categories', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -74,7 +74,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
     {
         $category = $this->createCategory('show-me');
 
-        $this->api('GET', '/api/admin/categories/'.$category->getId(), null, $this->adminToken());
+        $this->api('GET', '/api/v1/admin/categories/'.$category->getId(), null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -86,7 +86,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
 
     public function testShowAnUnknownCategoryIs404(): void
     {
-        $this->api('GET', '/api/admin/categories/999999', null, $this->adminToken());
+        $this->api('GET', '/api/v1/admin/categories/999999', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -97,7 +97,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
     {
         $slug = uniqid('animals-');
 
-        $this->api('POST', '/api/admin/categories', $this->validPayload(['slug' => $slug]), $this->adminToken());
+        $this->api('POST', '/api/v1/admin/categories', $this->validPayload(['slug' => $slug]), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(201);
 
@@ -136,7 +136,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
     {
         $before = $this->em->getRepository(Category::class)->count([]);
 
-        $this->api('POST', '/api/admin/categories', $this->validPayload($override), $this->adminToken());
+        $this->api('POST', '/api/v1/admin/categories', $this->validPayload($override), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame($before, $this->em->getRepository(Category::class)->count([]));
@@ -147,7 +147,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $existing = $this->createCategory('already-used');
         $before = $this->em->getRepository(Category::class)->count([]);
 
-        $this->api('POST', '/api/admin/categories', $this->validPayload(['slug' => 'already-used']), $this->adminToken());
+        $this->api('POST', '/api/v1/admin/categories', $this->validPayload(['slug' => 'already-used']), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame($before, $this->em->getRepository(Category::class)->count([]));
@@ -161,7 +161,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $category = $this->createCategory('before');
         $slug = uniqid('after-');
 
-        $this->api('PUT', '/api/admin/categories/'.$category->getId(), $this->validPayload([
+        $this->api('PUT', '/api/v1/admin/categories/'.$category->getId(), $this->validPayload([
             'name' => 'New name',
             'description' => 'New description',
             'slug' => $slug,
@@ -180,7 +180,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
     {
         $category = $this->createCategory('keep-me');
 
-        $this->api('PUT', '/api/admin/categories/'.$category->getId(), $this->validPayload([
+        $this->api('PUT', '/api/v1/admin/categories/'.$category->getId(), $this->validPayload([
             'name' => 'Only the name changes',
             'slug' => 'keep-me',
         ]), $this->adminToken());
@@ -198,7 +198,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $this->createCategory('taken');
         $category = $this->createCategory('mine');
 
-        $this->api('PUT', '/api/admin/categories/'.$category->getId(), $this->validPayload(['slug' => 'taken']), $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/categories/'.$category->getId(), $this->validPayload(['slug' => 'taken']), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
 
@@ -213,7 +213,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $category = $this->createCategory('stays');
         $name = $category->getName();
 
-        $this->api('PUT', '/api/admin/categories/'.$category->getId(), $this->validPayload([
+        $this->api('PUT', '/api/v1/admin/categories/'.$category->getId(), $this->validPayload([
             'name' => 'Changed',
             'slug' => 'Not A Slug',
         ]), $this->adminToken());
@@ -230,7 +230,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
     {
         $tutorial = $this->tutorialCategory();
 
-        $this->api('PUT', '/api/admin/categories/'.$tutorial->getId(), $this->validPayload([
+        $this->api('PUT', '/api/v1/admin/categories/'.$tutorial->getId(), $this->validPayload([
             'slug' => 'not-the-tutorial-anymore',
         ]), $this->adminToken());
 
@@ -247,7 +247,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $tutorial = $this->tutorialCategory();
         $originalName = $tutorial->getName();
 
-        $this->api('PUT', '/api/admin/categories/'.$tutorial->getId(), $this->validPayload([
+        $this->api('PUT', '/api/v1/admin/categories/'.$tutorial->getId(), $this->validPayload([
             'name' => 'Tutoriel',
             'slug' => Category::TUTORIAL_SLUG,
         ]), $this->adminToken());
@@ -264,7 +264,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
 
     public function testUpdateAnUnknownCategoryIs404(): void
     {
-        $this->api('PUT', '/api/admin/categories/999999', $this->validPayload(), $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/categories/999999', $this->validPayload(), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -276,7 +276,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $category = $this->createCategory();
         $id = $category->getId();
 
-        $this->api('DELETE', '/api/admin/categories/'.$id, null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/categories/'.$id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(204);
         $this->assertNull($this->em->getRepository(Category::class)->find($id));
@@ -288,7 +288,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $this->createPuzzle($category);
         $id = $category->getId();
 
-        $this->api('DELETE', '/api/admin/categories/'.$id, null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/categories/'.$id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertNotNull($this->em->getRepository(Category::class)->find($id));
@@ -299,7 +299,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
         $tutorial = $this->tutorialCategory();
         $id = $tutorial->getId();
 
-        $this->api('DELETE', '/api/admin/categories/'.$id, null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/categories/'.$id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertNotNull($this->em->getRepository(Category::class)->find($id));
@@ -307,7 +307,7 @@ class AdminCategoryControllerTest extends AdminApiTestCase
 
     public function testDeleteAnUnknownCategoryIs404(): void
     {
-        $this->api('DELETE', '/api/admin/categories/999999', null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/categories/999999', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }

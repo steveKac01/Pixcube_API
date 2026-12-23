@@ -33,7 +33,7 @@ final class PlayerMoveControllerTest extends WebTestCase
     private function request(string $gameSessionId, array $moveCoordinate, ?user $user = null,): void
     {
         $headers = $user ? ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken($user)] : [];
-        $this->client->jsonRequest('POST', '/api/games/' . $gameSessionId . '/moves', $moveCoordinate, server: $headers);
+        $this->client->jsonRequest('POST', '/api/v1/games/' . $gameSessionId . '/moves', $moveCoordinate, server: $headers);
     }
 
     private function jsonResponse(): array
@@ -44,7 +44,7 @@ final class PlayerMoveControllerTest extends WebTestCase
     public function testControllerRejectGetMethod(): void
     {
         $gameSession = $this->createGame();
-        $this->client->jsonRequest('GET', '/api/games/' . $gameSession->getId() . '/moves', TutorialGrid::$validMove);
+        $this->client->jsonRequest('GET', '/api/v1/games/' . $gameSession->getId() . '/moves', TutorialGrid::$validMove);
 
         $this->assertResponseStatusCodeSame(405);
     }
@@ -291,7 +291,7 @@ final class PlayerMoveControllerTest extends WebTestCase
     {
         $server = $as ? ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->createToken($as)] : [];
 
-        $this->client->jsonRequest('POST', '/api/games/' . $game->getId() . '/moves', $move, $server);
+        $this->client->jsonRequest('POST', '/api/v1/games/' . $game->getId() . '/moves', $move, $server);
     }
 
     private function reload(GameSession $gameSession): GameSession

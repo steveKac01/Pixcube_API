@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\Attribute\RateLimit;
 
 final class CreateGameController extends AbstractController
 {
-    #[Route('/api/games/{id}', name: 'app_create_game', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/api/v1/games/{id}', name: 'app_create_game', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[RateLimit(
         'game_creation',
         key: new Expression('request.getClientIp()'),

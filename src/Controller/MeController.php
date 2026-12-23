@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class MeController extends AbstractController
 {
-    #[Route('/api/me', name: 'app_me')]
+    #[Route('/api/v1/me', name: 'app_me')]
     public function index(): JsonResponse
     {
         return new JsonResponse([

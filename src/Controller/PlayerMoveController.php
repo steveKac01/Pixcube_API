@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\Attribute\RateLimit;
 
 final class PlayerMoveController extends AbstractController
 {
-    #[Route('/api/games/{gameSession}/moves', name: 'app_player_move', methods: ['POST'], requirements: ['gameSession' => Requirement::UID_RFC4122])]
+    #[Route('/api/v1/games/{gameSession}/moves', name: 'app_player_move', methods: ['POST'], requirements: ['gameSession' => Requirement::UID_RFC4122])]
     #[RateLimit(
         'player_move',
         key: new Expression('request.getClientIp()'),

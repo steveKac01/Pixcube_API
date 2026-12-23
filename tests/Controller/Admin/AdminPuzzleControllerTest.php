@@ -18,11 +18,11 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
      */
     public static function adminRoutes(): iterable
     {
-        yield 'list' => ['GET', '/api/admin/puzzles'];
-        yield 'show' => ['GET', '/api/admin/puzzles/1'];
-        yield 'create' => ['POST', '/api/admin/puzzles'];
-        yield 'update' => ['PUT', '/api/admin/puzzles/1'];
-        yield 'delete' => ['DELETE', '/api/admin/puzzles/1'];
+        yield 'list' => ['GET', '/api/v1/admin/puzzles'];
+        yield 'show' => ['GET', '/api/v1/admin/puzzles/1'];
+        yield 'create' => ['POST', '/api/v1/admin/puzzles'];
+        yield 'update' => ['PUT', '/api/v1/admin/puzzles/1'];
+        yield 'delete' => ['DELETE', '/api/v1/admin/puzzles/1'];
     }
 
     // ---------- Access ----------
@@ -48,7 +48,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
         $category = $this->createPuzzle('refused-user-category')->getCategory();
         $before = $this->em->getRepository(Puzzle::class)->count([]);
 
-        $this->api('POST', '/api/admin/puzzles', $this->validPayload($category), $this->userToken());
+        $this->api('POST', '/api/v1/admin/puzzles', $this->validPayload($category), $this->userToken());
 
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame($before, $this->em->getRepository(Puzzle::class)->count([]));
@@ -61,7 +61,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
         $published = $this->createPuzzle('list-category', isPublished: true);
         $hidden = $this->createPuzzle($published->getCategory(), isPublished: false);
 
-        $this->api('GET', '/api/admin/puzzles', null, $this->adminToken());
+        $this->api('GET', '/api/v1/admin/puzzles', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -85,7 +85,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
             playerGrid: [[[1, 1], [1, 1]]],
         );
 
-        $this->api('GET', '/api/admin/puzzles/' . $puzzle->getId(), null, $this->adminToken());
+        $this->api('GET', '/api/v1/admin/puzzles/' . $puzzle->getId(), null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -98,7 +98,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
 
     public function testShowAnUnknownPuzzleIs404(): void
     {
-        $this->api('GET', '/api/admin/puzzles/999999', null, $this->adminToken());
+        $this->api('GET', '/api/v1/admin/puzzles/999999', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -109,7 +109,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
     {
         $category = $this->createPuzzle('create-category')->getCategory();
 
-        $this->api('POST', '/api/admin/puzzles', $this->validPayload($category), $this->adminToken());
+        $this->api('POST', '/api/v1/admin/puzzles', $this->validPayload($category), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(201);
 
@@ -153,7 +153,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
         $payload = array_merge($this->validPayload($category), $override);
         $before = $this->em->getRepository(Puzzle::class)->count([]);
 
-        $this->api('POST', '/api/admin/puzzles', $payload, $this->adminToken());
+        $this->api('POST', '/api/v1/admin/puzzles', $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame($before, $this->em->getRepository(Puzzle::class)->count([]));
@@ -169,7 +169,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
 
         $before = $this->em->getRepository(Puzzle::class)->count([]);
 
-        $this->api('POST', '/api/admin/puzzles', $this->validPayload($tutorial), $this->adminToken());
+        $this->api('POST', '/api/v1/admin/puzzles', $this->validPayload($tutorial), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame($before, $this->em->getRepository(Puzzle::class)->count([]));
@@ -188,7 +188,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
             'isPublished' => true,
         ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -210,7 +210,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
             'objectGrid' => $newGrid,
         ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -234,7 +234,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
             'objectGrid' => [[['#0000ff', '#0000ff']]],
         ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
 
@@ -259,7 +259,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
             'isPublished' => true,
         ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(200);
 
@@ -280,7 +280,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
         $puzzle = $this->createPuzzle('move-source-category');
         $categoryBefore = $puzzle->getCategory();
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $this->validPayload($tutorial), $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/puzzles/' . $puzzle->getId(), $this->validPayload($tutorial), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
 
@@ -300,7 +300,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
             'difficulty' => 99,
         ]);
 
-        $this->api('PUT', '/api/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/puzzles/' . $puzzle->getId(), $payload, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(422);
 
@@ -314,7 +314,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
     {
         $category = $this->createPuzzle('unknown-update-category')->getCategory();
 
-        $this->api('PUT', '/api/admin/puzzles/999999', $this->validPayload($category), $this->adminToken());
+        $this->api('PUT', '/api/v1/admin/puzzles/999999', $this->validPayload($category), $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -326,7 +326,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
         $puzzle = $this->createPuzzle('delete-category');
         $id = $puzzle->getId();
 
-        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/puzzles/' . $id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(204);
         $this->assertNull($this->em->getRepository(Puzzle::class)->find($id));
@@ -344,7 +344,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
 
         $id = $puzzle->getId();
 
-        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/puzzles/' . $id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertNotNull($this->em->getRepository(Puzzle::class)->find($id));
@@ -359,7 +359,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
 
         $id = $puzzle->getId();
 
-        $this->api('DELETE', '/api/admin/puzzles/' . $id, null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/puzzles/' . $id, null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertNotNull($this->em->getRepository(Puzzle::class)->find($id));
@@ -367,7 +367,7 @@ class AdminPuzzleControllerTest extends AdminApiTestCase
 
     public function testDeleteAnUnknownPuzzleIs404(): void
     {
-        $this->api('DELETE', '/api/admin/puzzles/999999', null, $this->adminToken());
+        $this->api('DELETE', '/api/v1/admin/puzzles/999999', null, $this->adminToken());
 
         $this->assertResponseStatusCodeSame(404);
     }

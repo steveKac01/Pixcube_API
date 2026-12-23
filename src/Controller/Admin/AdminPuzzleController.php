@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 // Also protected by access_control
-#[Route('/api/admin/puzzles')]
+#[Route('/api/v1/admin/puzzles')]
 #[IsGranted('ROLE_ADMIN')]
 final class AdminPuzzleController extends AbstractController
 {
